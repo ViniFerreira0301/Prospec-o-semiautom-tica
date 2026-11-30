@@ -16,6 +16,33 @@ describe('Regras de prospecção', () => {
     expect(result.accepted).toHaveLength(1);
     expect(result.rejected[0]?.reason).toBe('Telefone duplicado');
   });
+  it('ignora maiúsculas, espaços e acentos nos cabeçalhos', () => {
+    const result = prepareImport([{' N Ô M E ': 'Bar Central', ' TELE FONE ': '(11) 99999-1234', 'Categoria': 'Bar', 'Cidade': 'São Paulo', 'Bairro': 'Centro', 'Site': 'https://bar.example', 'Instagram': '@bar', 'Avaliação': '4,8', 'Quantidade de avaliações': 120}], []);
+    expect(result.rejected).toEqual([]);
+    expect(result.accepted[0]).toMatchObject({nome: 'Bar Central', telefone: '5511999991234', categoria: 'Bar', cidade: 'São Paulo', bairro: 'Centro', site: 'https://bar.example', instagram: '@bar', nota_google: 4.8, avaliacoes_google: 120});
+  });
+  it('aceita as colunas em inglês da lista de leads', () => {
+    const result = prepareImport([{name: 'English Bar', phone: '11999991234', category: 'Bar', city: 'São Paulo', neighborhood: 'Centro', website: 'https://bar.example', rating: 4.7, reviews_count: 83}], []);
+    expect(result.accepted[0]).toMatchObject({nome: 'English Bar', telefone: '5511999991234', categoria: 'Bar', cidade: 'São Paulo', bairro: 'Centro', site: 'https://bar.example', nota_google: 4.7, avaliacoes_google: 83});
+    expect(result.rejected).toEqual([]);
+  });
+  it.each(['nome', 'Nome', 'name', 'empresa'])('aceita o sinônimo %s para nome', header => {
+    expect(prepareImport([{[header]: 'Empresa A', telefone: '11999991234'}], []).accepted[0]?.nome).toBe('Empresa A');
+  });
+  it.each(['telefone', 'Telefone', 'phone', 'celular'])('aceita o sinônimo %s para telefone', header => {
+    expect(prepareImport([{nome: 'Empresa A', [header]: '11999991234'}], []).accepted[0]?.telefone).toBe('5511999991234');
+  });
+  it('mantém compatibilidade com as colunas Apify', () => {
+    expect(prepareImport([{title: 'Apify Bar', phone: '11999991234', categoryName: 'Bar', totalScore: 4.9, reviewsCount: 42}], []).accepted[0]).toMatchObject({nome: 'Apify Bar', categoria: 'Bar', nota_google: 4.9, avaliacoes_google: 42});
+  });
+  it('usa um sinônimo preenchido quando a coluna principal está vazia', () => {
+    expect(prepareImport([{nome: '', name: 'Bar A', telefone: '', celular: '11999991234'}], []).accepted[0]?.nome).toBe('Bar A');
+  });
+  it('mantém descarte por nome realmente ausente e telefone duplicado com sinônimos', () => {
+    const result = prepareImport([{Nome: '', Telefone: '11999990000'}, {empresa: 'Bar A', celular: '11999991234'}], ['5511999991234']);
+    expect(result.accepted).toEqual([]);
+    expect(result.rejected).toEqual([{nome: 'Sem nome', reason: 'Nome ausente'}, {nome: 'Bar A', reason: 'Telefone duplicado'}]);
+  });
   it('agenda follow-up em três dias no fuso brasileiro', () => expect(followDate(new Date('2026-11-19T22:00:00Z'))).toBe('2026-11-22'));
   it('padrão limita a 20 primeiras mensagens', () => {
     const first = demoLead(2);
