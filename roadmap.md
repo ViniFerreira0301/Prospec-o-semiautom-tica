@@ -5,3 +5,4 @@
 - [x] Geração por I.A e revisão; abertura manual do WhatsApp, limites e opt-out.
 - [x] Importação CSV/Excel com prévia, normalização e deduplicação.
 - [x] Testes das regras, verificação no navegador e documentação.
+- [ ] Integrações de agentes: consultas privadas por OAuth, consentimento e ferramentas de leitura na tela.

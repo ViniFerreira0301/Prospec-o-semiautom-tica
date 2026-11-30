@@ -32,3 +32,6 @@ use the editor.
 - Keep private prospecting pages in the authenticated layout and read workspace data through React Query; this isolates sessions and centralizes refreshes.
 - Use authenticated TanStack server functions for model calls and transactional database functions for send reservations; this protects keys and enforces opt-out and daily limits across tabs.
 - Keep reusable prospecting rules and UI in src/features/prospector; separate route files provide navigation and page metadata.
+- Keep remote agent tools read-only in src/lib/mcp with OAuth client-token verification and caller-scoped RLS clients; private publication requires transport and discovery under /api/public.
+- Preserve canonical local OAuth return paths through every login method; authorization must resume at the same consent request.
+- Register read-only browser agent tools in the workspace view through useWebMCP with static telemetry; return only records rendered by the current view and never expose send/delete controls.

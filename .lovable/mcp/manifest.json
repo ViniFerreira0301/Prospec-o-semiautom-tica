@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "sdk_version": "3.6.1",
+  "path": "/api/public/mcp",
+  "auth": {
+    "type": "oauth",
+    "issuer": "https://djlfyhpfaeekdwziqqxu.supabase.co/auth/v1",
+    "require_oauth_client_claim": true,
+    "accepted_audiences": [
+      "authenticated"
+    ]
+  },
+  "mcp": {
+    "server": {
+      "name": "prospectoria2047",
+      "version": "0.1.0",
+      "title": "Prospectoria2047"
+    },
+    "tools": [
+      {
+        "name": "listar_empresas",
+        "title": "Consultar empresas",
+        "description": "Consulta até 50 empresas ativas da conta autorizada, sem alterar contatos ou enviar mensagens.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "busca": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Parte do nome da empresa; omita para consultar as mais recentes."
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "listar_ofertas",
+        "title": "Consultar ofertas",
+        "description": "Consulta até 50 ofertas da conta autorizada, incluindo público, dor e resultado, sem alterar dados.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
